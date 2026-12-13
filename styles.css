@@ -211,3 +211,7 @@ summary{color:var(--meta);cursor:pointer;padding:14px 0;font-weight:bold}
 .rank-stats dd{margin:3px 0 0;font-size:17px;font-weight:bold;font-variant-numeric:tabular-nums}
 .rank-stats dl div:first-child dd{color:var(--meta)}
 @media(max-width:480px){.rank-stats{padding:10px}.rank-stats dl{align-items:end;gap:6px}.rank-stats dd{font-size:15px}}
+.interest{margin-bottom:14px;color:var(--meta)}
+.interest button{padding:8px 12px;margin:5px 3px 0 0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);cursor:pointer}
+.interest button[aria-pressed=true]{background:var(--meta);color:var(--bg)}
+select[aria-label="Modelo de descoberta"]{max-width:100%;margin-bottom:16px}

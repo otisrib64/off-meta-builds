@@ -28,7 +28,7 @@ try {
       env,
     }),
   );
-  assert.equal((await client.listTools()).tools.length, 12);
+  assert.equal((await client.listTools()).tools.length, 15);
   const partial = (await call("search_builds", { creator: "mylon", limit: 1 }))
     .results[0];
   assert.equal(partial.ready, false);
@@ -98,7 +98,44 @@ try {
     web.results.map((r) => r.id),
     results.map((r) => r.id),
   );
+  const query = { model: "mechanical", limit: 5 };
+  const fromSite = await page.evaluate(
+    async (args) =>
+      (
+        await fetch("/private/recommend_builds", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(args),
+        })
+      ).json(),
+    query,
+  );
+  assert.deepEqual(fromSite, await call("recommend_builds", query));
+  const interest = {
+    build_version_id,
+    interest: 0,
+    event_id: "interest-zero",
+    expected_revision: 0,
+  };
+  assert.equal((await call("set_interest", interest)).interest, 0);
+  assert.equal((await call("set_interest", interest)).revision, 1);
+  await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator(".cover a").click();
+  const interestPanel = page.locator(
+    '[data-rating="' + build_version_id + '"]',
+  );
+  await interestPanel
+    .locator('[data-interest="0"][aria-pressed="true"]')
+    .waitFor();
+  await interestPanel.locator('[data-interest="5"]').click();
+  await page.waitForFunction(() => localStorage.getItem("off.queue") === "[]");
+  assert.equal((await call("list_interests")).ratings[0].interest, 5);
+  await call("remove_interest", {
+    build_version_id,
+    expected_revision: 2,
+    event_id: "remove-interest",
+  });
+  assert.equal((await call("list_interests")).ratings[0].interest, null);
   const panel = page.locator('[data-rating="' + build_version_id + '"]');
   await panel.locator("b").filter({ hasText: "4.5" }).waitFor();
   await panel.locator('[data-half="6"]').press("Enter");
