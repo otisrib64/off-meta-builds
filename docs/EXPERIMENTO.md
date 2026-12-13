@@ -70,3 +70,23 @@ O feed sem pick teve 0,806 contra 0,781 do atual, mas P4 caiu de 1 para 0,8. A c
 Sortear 25 famílias inéditas de cada grupo, sem reposição, com seed registrada. Separar primeiro estrangeiras com região confirmada, depois META, pequenas variantes com D até 0,25, raras convencionais com D até 0,5 e uso até 1%, populares exóticas com D acima de 0,5 e uso ≥10%, e experimentais restantes. Exigir denominador compatível para uso. Se faltar cobertura, deixar vagas abertas. Embaralhar os 150 candidatos e mostrar kit, rota, itens e runas com nomes neutros, ocultando autor, fonte, score e posição. Registrar exposição, versão, ordem e interesse, permitindo pular. Revelar a fonte após a avaliação. Coletar diversão apenas depois de jogar. Congelar as hipóteses antes dessa rodada.
 
 Validação local com 14 testes, Chrome em 390 e 1280 px e cliente MCP stdio. A interface segue a direção de frontend-design da biblioteca, com botões inteiros em menta e estrelas douradas pós-jogo. O Muse ao vivo continua pendente.
+
+## Raridade por ambiente competitivo
+
+Amostra dirigida do export 16.24.1. O denominador implícito é partidas da linha dividido pelo pick rate publicado, com efeito de arredondamento.
+
+| Campeão e rota | Partidas da rota | Denominador implícito do núcleo | Denominador implícito de runas |
+|---|---:|---:|---:|
+| Aatrox Jungle | 269 | 151–152 | 254 |
+| Ezreal ADC | 6.155 | 4.074–4.130 | Desconhecido |
+| Gragas ADC | Desconhecido | 1 | Desconhecido |
+| Rakan Top | Desconhecido | 2 | 4 |
+
+Os denominadores divergem dentro de uma mesma combinação. A diferença é compatível com critérios distintos, como atingir o número de itens do núcleo, mas a regra exata não está confirmada. A hipótese de mistura entre elos ou entre ranqueadas e profissional continua aberta. O OP.GG anuncia filtros de servidor, elo e patch. O esquema observado de lol_get_champion_analysis aceita tier, game_mode e lang, sem servidor ou patch explícitos. O idioma PT-BR não confirma BR1. A planilha carece de filtros suficientes para separar os recortes retrospectivamente. Oracle’s Elixir cobre CBLOL, LCK, LEC e LPL, entre outras ligas. Serve para investigar campeão e rota após aferir cobertura. Frequência de família requer itens e runa observados na mesma partida.
+
+Fontes consultadas. [OP.GG](https://help.op.gg/hc/en-us/articles/31089225669017-champion-tier-calculation-explained), [OP.GG MCP](https://github.com/opgginc/opgg-mcp), [Riot](https://developer.riotgames.com/docs/lol) e [Oracle’s Elixir](https://master.d36liwrx5rvjnc.amplifyapp.com/tools/downloads).
+
+- Priorize servidor, fila e faixa do Heitor após confirmar o perfil. Conte campeão por oportunidades de seleção, rota por participações do campeão com posição conhecida, e família por participações elegíveis daquele campeão na rota. Fixe um marco de observação dos itens e publique sua cobertura.
+- Registre cada taxa com patch, servidor ou liga, fila, elo, janela, definição do numerador, denominador e filtros efetivos. Deduplique partidas e participantes. Separe Challenger, GM/Master, Diamante/Esmeralda e demais elos em grupos disjuntos. Ranqueadas gerais agregam faixas. Profissional é contexto de comparação.
+- Mostre a raridade por contexto. Use o limite superior de Wilson para a frequência no recorte do Heitor, com comparações laterais entre contextos. Dados ausentes ficam desconhecidos. Zero observado exige denominador elegível conhecido. Frequência e eficácia têm medidas próprias.
+- Piloto com as quatro combinações da tabela, no contexto do Heitor e em um servidor de contraste. Confirme a qualidade da amostra antes de ampliar para outras faixas e ligas. Refaça a correlação dentro de campeão e rota em recortes comparáveis. Com volume suficiente, compare Wilson a um modelo beta-binomial que compartilhe informação entre recortes ranqueados compatíveis, com validação por patch. Até lá, mantenha o pick legado apenas como proxy no feed experimental e preserve a comparação sem pick.
