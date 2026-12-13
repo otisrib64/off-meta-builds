@@ -14,6 +14,8 @@ O site abre em http://127.0.0.1:8170/. Para testar o site e o MCP em conjunto, r
 
 ## Conectar o Gabinete da Meta
 
+Para explicar as recomendações ao Heitor, consulte o [guia do algoritmo](docs/ALGORITMO.md) e a [proposta de piloto](docs/PROPOSTA-PILOTO.md).
+
 Adicione a entrada de [muse.example.json](muse.example.json) ao bloco `mcp_servers` do Muse Code. Substitua `/CAMINHO/off-meta-builds/mcp.js` pelo caminho absoluto do checkout. Em uma nova sessão, abra `/mcp` e confirme que `gabinete-da-meta` está disponível. Site e MCP compartilham o SQLite quando executados com o mesmo usuário e `OFF_META_DIR`. O caminho padrão é `~/.off-meta/profile.sqlite`.
 
 1. Chame `get_coverage` para confirmar o acesso ao catálogo.

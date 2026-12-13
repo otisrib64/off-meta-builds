@@ -67,6 +67,8 @@ O feed sem pick teve 0,806 contra 0,781 do atual, mas P4 caiu de 1 para 0,8. A c
 
 ## Próxima coleta
 
+A [proposta de piloto](PROPOSTA-PILOTO.md) descreve a etapa inicial em aberto, com 30 famílias antes da rodada de 150.
+
 Sortear 25 famílias inéditas de cada grupo, sem reposição, com seed registrada. Separar primeiro estrangeiras com região confirmada, depois META, pequenas variantes com D até 0,25, raras convencionais com D até 0,5 e uso até 1%, populares exóticas com D acima de 0,5 e uso ≥10%, e experimentais restantes. Exigir denominador compatível para uso. Se faltar cobertura, deixar vagas abertas. Embaralhar os 150 candidatos e mostrar kit, rota, itens e runas com nomes neutros, ocultando autor, fonte, score e posição. Registrar exposição, versão, ordem e interesse, permitindo pular. Revelar a fonte após a avaliação. Coletar diversão apenas depois de jogar. Congelar as hipóteses antes dessa rodada.
 
 Validação local com 14 testes, Chrome em 390 e 1280 px e cliente MCP stdio. A interface segue a direção de frontend-design da biblioteca, com botões inteiros em menta e estrelas douradas pós-jogo. O Muse ao vivo continua pendente.
