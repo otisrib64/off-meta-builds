@@ -48,6 +48,20 @@ Os experimentos usam as notas de interesse e excluem famílias que o Heitor já 
 
 ## 4. Decisão com os dados disponíveis
 
+### Pesos ativos e proposta para o piloto
+
+| Critério | Ranking padrão | Piloto · proposta |
+|---|---:|---:|
+| Diferença em relação à META | 39,5% | 44,5% |
+| Raridade da build | 30% | 30% |
+| Raridade da rota | 14,5% | 9,5% |
+| Pico diferencial | 6% | 6% |
+| Raridade geral do campeão | 5% | 5% |
+| Efetividade | 5% | 5% |
+
+A proposta transfere cinco pontos da raridade da rota para a diferença da META. As duas configurações empataram em NDCG@10 (0,781) nas 75 avaliações finais. A proposta aguarda o piloto. Os feeds experimentais já podem ser escolhidos e personalizam as recomendações com as notas de interesse. [Calibração dos pesos](EXPERIMENTO.md#calibração-direta-dos-pesos).
+
+
 Das 371 avaliações, 75 ficaram reservadas para o teste temporal. O ranking atual marcou **0,781 em NDCG@10**. O feed sem popularidade chegou a **0,806**, com queda de **100% para 80%** na fração de notas de quatro ou cinco estrelas no top 10. O histórico cobre um perfil e candidatos já escolhidos para avaliação. A decisão foi manter o modelo atual como padrão e tornar as alternativas opcionais.
 
 O próximo passo proposto é observar o interesse por famílias inéditas com a identidade da fonte e do modelo ocultas. [Plano do piloto e critérios de decisão](PROPOSTA-PILOTO.md).
