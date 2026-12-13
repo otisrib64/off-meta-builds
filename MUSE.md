@@ -3,7 +3,7 @@
 Use Node.js 22.22.3 ou superior e Python 3.
 
 ```sh
-git clone --branch feat/gabinete-da-meta https://github.com/otisrib64/off-meta-builds.git
+git clone --single-branch --branch feat/afinidade-heitor https://github.com/otisrib64/off-meta-builds.git
 cd off-meta-builds
 npm ci
 npm test

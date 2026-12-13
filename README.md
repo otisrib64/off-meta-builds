@@ -20,6 +20,8 @@ A Vercel serve index.html, os módulos ES e os JSON estáticos. Os votos nesse d
 
 ## Gabinete da Meta
 
+A versão de trabalho para o Heitor está na branch `feat/afinidade-heitor`. O guia do Muse inclui o comando de clone dessa branch e as instruções para usar o perfil local.
+
 O [guia do algoritmo](docs/ALGORITMO.md) explica a pontuação, as notas, os modelos experimentais e a decisão atual. Os próximos testes estão na [proposta de piloto](docs/PROPOSTA-PILOTO.md).
 
 Para instalar a partir do GitHub e conectar o agente, siga o [guia do Muse](MUSE.md).
