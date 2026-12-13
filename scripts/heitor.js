@@ -172,8 +172,28 @@ for (const name of Object.keys(folds[0])) {
     rounded(results[0].map((_, i) => mean(results.map((m) => m[i])))).join(" "),
   );
 }
+// R, P and E have no measured variation in the historical sample.
+const reweights = [
+  { B: 0.345, L: 0.195, C: 0.05 },
+  { B: 0.445, L: 0.095, C: 0.05 },
+  { B: 0.395, L: 0.17, C: 0.025 },
+  { B: 0.42, L: 0.145, C: 0.025 },
+];
+function rerank(rows, weights) {
+  const score = row => Math.max(0, 0.205 + Object.entries(weights)
+    .reduce((sum, [key, weight]) => sum + weight * (row.signals[key] ?? 0.5), 0)
+    - row.sample.penalty);
+  return rows.toSorted((a,b) => score(b)-score(a) || a.id.localeCompare(b.id,"en"));
+}
+const weighted = reweights.map(weights => ({
+  weights,
+  development: mean(folds.map(fold => metrics(rerank(fold.current,weights))[0])),
+})).sort((a,b) => b.development-a.development);
+console.log("weight candidates", weighted);
 if (!process.argv.includes("--test")) process.exit(0);
 const test = compare(296, 371);
+console.log("selected weights held out", rounded(metrics(rerank(test.current, weighted[0].weights))));
+
 const published = test.current.filter(
   (r) => r.ready && r.signals.B > 0 && r.category === "offmeta",
 );

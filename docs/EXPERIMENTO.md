@@ -92,3 +92,17 @@ Fontes consultadas. [OP.GG](https://help.op.gg/hc/en-us/articles/31089225669017-
 - Registre cada taxa com patch, servidor ou liga, fila, elo, janela, definição do numerador, denominador e filtros efetivos. Deduplique partidas e participantes. Separe Challenger, GM/Master, Diamante/Esmeralda e demais elos em grupos disjuntos. Ranqueadas gerais agregam faixas. Profissional é contexto de comparação.
 - Mostre a raridade por contexto. Use o limite superior de Wilson para a frequência no recorte do Heitor, com comparações laterais entre contextos. Dados ausentes ficam desconhecidos. Zero observado exige denominador elegível conhecido. Frequência e eficácia têm medidas próprias.
 - Piloto com as quatro combinações da tabela, no contexto do Heitor e em um servidor de contraste. Confirme a qualidade da amostra antes de ampliar para outras faixas e ligas. Refaça a correlação dentro de campeão e rota em recortes comparáveis. Com volume suficiente, compare Wilson a um modelo beta-binomial que compartilhe informação entre recortes ranqueados compatíveis, com validação por patch. Até lá, mantenha o pick legado apenas como proxy no feed experimental e preserve a comparação sem pick.
+
+## Calibração direta dos pesos
+
+A planilha também serve para testar os pesos do ranking base. Neste teste, as notas de interesse indicam se a ordenação oferece ideias que o Heitor quer experimentar. O ranking continua com a mesma regra de ajuste da amostra. Como raridade da família, pico e efetividade carecem de medidas em todas as 371 avaliações, seus pesos não são identificáveis com esse histórico. Fixamos a contribuição neutra conjunta de 20,5 pontos e testamos quatro redistribuições entre os três sinais com variação.
+
+| Diferença da META | Rota incomum | Campeão raro | NDCG@10 no desenvolvimento |
+|---:|---:|---:|---:|
+| 39,5% | 14,5% | 5% | 0,681 |
+| **44,5%** | **9,5%** | **5%** | **0,690** |
+| 34,5% | 19,5% | 5% | 0,672 |
+| 42% | 14,5% | 2,5% | 0,657 |
+| 39,5% | 17% | 2,5% | 0,653 |
+
+A melhor redistribuição no desenvolvimento igualou o padrão nas 75 avaliações finais. NDCG@10 foi 0,781, NDCG@20 foi 0,689 e a fração de notas ≥4 no top 10 foi 100%. A janela final já havia sido usada na comparação dos feeds. Esta análise complementar fornece uma hipótese para confirmação em amostra nova. O piloto cego deve incluir a redistribuição vencedora em uma comparação própria com o ranking base sob os mesmos filtros. Para calibrar os três pesos sem medidas, a próxima coleta precisa registrar frequências com denominadores compatíveis, eficácia contextual e evidência do pico.

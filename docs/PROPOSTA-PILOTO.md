@@ -28,3 +28,5 @@
 - **Decisão.** Usar as 30 sugestões para validar a coleta e identificar problemas de cobertura ou comparação. Congelar o protocolo antes de ampliar para a rodada de 150 avaliações em seis grupos. Resultado inconclusivo mantém o ranking atual como padrão.
 
 O teste histórico e os detalhes do desenho de 150 avaliações estão no [relatório do experimento](EXPERIMENTO.md). Os pesos, fórmulas e formas de usar cada modelo estão no [guia do algoritmo](ALGORITMO.md).
+
+- [ ] Em uma comparação de pesos separada, testar a hipótese de 44,5% para diferença da META e 9,5% para rota incomum contra os pesos atuais. [Resultados históricos da calibração](EXPERIMENTO.md#calibração-direta-dos-pesos).
