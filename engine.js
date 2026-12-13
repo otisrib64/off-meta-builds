@@ -167,6 +167,11 @@ export function describe(b, meta, index, e) {
     position: b.position,
     champion: b.championKey,
     style: b.concept,
+    items: core(b),
+    rune: key(b) ?? null,
+    source: b.layer,
+    category: b.category,
+    pick: b.pickRate,
     wr: b.winRate,
   };
 }
