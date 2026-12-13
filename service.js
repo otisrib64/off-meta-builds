@@ -1,3 +1,4 @@
+import { experiment } from "./experiment.js";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
@@ -58,7 +59,15 @@ export const schemas = {
     creator: z.enum(["mylon", "vinylol"]).optional(),
     ready: z.boolean().optional(),
   },
-  recommend_builds: query,
+  recommend_builds: {
+    ...query,
+    model: z
+      .enum(["current", "feed", "mechanical", "feedNoPick"])
+      .default("current"),
+  },
+  set_interest: { ...action, interest: z.number().int().min(0).max(5) },
+  remove_interest: action,
+  list_interests: {},
   get_build: target,
   compare_meta: target,
   explain_score: target,
@@ -90,16 +99,20 @@ function lookup(key) {
   if (!entry) throw Error("Versão desconhecida");
   return entry;
 }
-export function ratings() {
+export function ratings(interest = false) {
   return db
     .prepare(
       "SELECT snapshot FROM events WHERE rowid IN (SELECT max(rowid) FROM events GROUP BY build)",
     )
     .all()
-    .map((r) => JSON.parse(r.snapshot));
+    .map((r) => JSON.parse(r.snapshot))
+    .filter((r) => Object.hasOwn(r, "interest") === interest);
 }
-function vote(args, row) {
-  const payload = JSON.stringify(args);
+function vote(args, row, interest = false) {
+  const storageKey = (interest ? "interest:" : "") + row.build_version_id;
+  const payload = JSON.stringify(
+    interest ? { ...args, interest: args.interest ?? null } : args,
+  );
   db.exec("BEGIN IMMEDIATE");
   try {
     const prior = db
@@ -109,7 +122,7 @@ function vote(args, row) {
     const revision =
       db
         .prepare("SELECT max(revision) AS rev FROM events WHERE build=?")
-        .get(row.build_version_id).rev ?? 0;
+        .get(storageKey).rev ?? 0;
     if (!prior && args.expected_revision !== revision)
       throw Error("Conflito de revisão. Releia as notas.");
     const snapshot = {
@@ -117,14 +130,16 @@ function vote(args, row) {
       ...args,
       build_version_id: row.build_version_id,
       revision: revision + 1,
-      half_stars: args.half_stars ?? null,
+      ...(interest
+        ? { interest: args.interest ?? null }
+        : { half_stars: args.half_stars ?? null }),
     };
     if (!prior)
       db.prepare(
         "INSERT INTO events(id,build,revision,payload,snapshot) VALUES(?,?,?,?,?)",
       ).run(
         args.event_id,
-        row.build_version_id,
+        storageKey,
         revision + 1,
         payload,
         JSON.stringify(snapshot),
@@ -152,6 +167,9 @@ export function invoke(name, input) {
   const q = z.strictObject(schemas[name]).parse(input);
   const entry = q.build_version_id ? lookup(q.build_version_id) : null;
   if (name === "get_coverage") return index.coverage;
+  if (name === "list_interests") return { ratings: ratings(true) };
+  if (name === "set_interest" || name === "remove_interest")
+    return vote(q, entry.row, true);
   if (name === "list_ratings") return { ratings: ratings() };
   if (name === "get_build") {
     const { b } = entry;
@@ -182,13 +200,23 @@ export function invoke(name, input) {
         .slice(q.offset, q.offset + q.limit),
     };
   if (name === "recommend_builds") {
-    const results = rank(
-      rows.filter(
-        (r) => matches(r, q) && lookup(r.id).b.category === "offmeta",
-      ),
-      ratings(),
-      q,
-    );
+    const history = ratings(true).filter((r) => r.interest != null);
+    const results =
+      q.model !== "current" && !q.objective
+        ? experiment(
+            rows.filter(
+              (r) => matches(r, q) && r.position && r.category === "offmeta",
+            ),
+            history,
+            q.model === "feedNoPick" ? { ...q, model: "feed", rare: false } : q,
+          )
+        : rank(
+            rows.filter(
+              (r) => matches(r, q) && lookup(r.id).b.category === "offmeta",
+            ),
+            ratings(),
+            q,
+          );
     db.prepare("INSERT INTO impressions(payload) VALUES(?)").run(
       JSON.stringify({ q, results }),
     );

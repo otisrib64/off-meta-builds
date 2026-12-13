@@ -619,12 +619,22 @@ async function route() {
 
 const local=document.querySelector('meta[name="profile-api"]')!==null
 let profile=JSON.parse(localStorage.getItem('off.profile')||'{}')
+let interests={}
 const queue=JSON.parse(localStorage.getItem('off.queue')||'[]')
 let syncing=false
+function interestHtml(id) {
+  if (!local) return "";
+  const current = interests[id]?.interest;
+  const choices = [0,1,2,3,4,5].map(value =>
+    `<button data-interest="${value}" aria-pressed="${current === value}">${value}</button>`
+  ).join("");
+  return `<div class="interest">Interesse OFF-META · ${current ?? "sem nota"}<div>${choices}
+    ${current != null ? '<button data-interest="">Remover interesse</button>' : ""}</div></div>`;
+}
 function ratingHtml(id){
  const value=profile[id]?.half_stars||0
  const tags=profile[id]?.tags||[]
- return `<div>Quanto você se divertiu jogando?</div><details class="feedback"><summary>Tags e resultado opcionais</summary>${["explosão","imortalidade","mobilidade","controle","surpresa","demorada","frustrante"].map(tag=>`<label><input type="checkbox" value="${tag}" ${tags.includes(tag)?"checked":""}>${tag}</label>`).join(" ")}<select aria-label="Resultado"><option value="">Resultado</option><option value="1" ${profile[id]?.victory===true?"selected":""}>Vitória</option><option value="0" ${profile[id]?.victory===false?"selected":""}>Derrota</option></select><p>Escolha as estrelas para salvar.</p></details><div class="stars">${Array.from({length:10},(_,i)=>`<button aria-label="${(i+1)/2} estrelas" aria-pressed="${i+1===value}" class="${i<value?'lit':''}" data-half="${i+1}"><span>★</span></button>`).join('')}<b>${value?value/2:'—'}</b>${value?'<button data-half="0">Remover</button>':''}</div>`
+ return `${interestHtml(id)}<div>Quanto você se divertiu jogando?</div><details class="feedback"><summary>Tags e resultado opcionais</summary>${["explosão","imortalidade","mobilidade","controle","surpresa","demorada","frustrante"].map(tag=>`<label><input type="checkbox" value="${tag}" ${tags.includes(tag)?"checked":""}>${tag}</label>`).join(" ")}<select aria-label="Resultado"><option value="">Resultado</option><option value="1" ${profile[id]?.victory===true?"selected":""}>Vitória</option><option value="0" ${profile[id]?.victory===false?"selected":""}>Derrota</option></select><p>Escolha as estrelas para salvar.</p></details><div class="stars">${Array.from({length:10},(_,i)=>`<button aria-label="${(i+1)/2} estrelas" aria-pressed="${i+1===value}" class="${i<value?'lit':''}" data-half="${i+1}"><span>★</span></button>`).join('')}<b>${value?value/2:'—'}</b>${value?'<button data-half="0">Remover</button>':''}</div>`
 }
 function refresh(){
  localStorage.setItem('off.profile',JSON.stringify(profile))
@@ -649,7 +659,8 @@ async function sync(){
  queue.shift()
  refresh()
  }
- const {ratings}=await api('list_ratings',{})
+ const [{ratings}, interestList]=await Promise.all([api('list_ratings',{}),api('list_interests',{})])
+ if(!queue.length)interests=Object.fromEntries(interestList.ratings.map(v=>[v.build_version_id,v]))
  if(!queue.length)profile=Object.fromEntries(ratings.map(v=>[v.build_version_id,v]))
  refresh()
  }catch(error){
@@ -658,12 +669,25 @@ async function sync(){
  if(error.message.includes('Conflito')){
  const resolve=document.createElement('button')
  resolve.textContent='Conflito · usar nota do servidor'
- resolve.onclick=()=>{const id=queue[0].args.build_version_id;for(let i=queue.length-1;i>=0;i--)if(queue[i].args.build_version_id===id)queue.splice(i,1);refresh();void sync()}
+ resolve.onclick=()=>{const id=queue[0].args.build_version_id;for(let i=queue.length-1;i>=0;i--)if(queue[i].args.build_version_id===id && queue[i].name.endsWith('interest')===queue[0].name.endsWith('interest'))queue.splice(i,1);refresh();void sync()}
  status.append(resolve)
  }else status.textContent+=' · Sem conexão'
  }finally{syncing=false}
 }
 app.addEventListener('click',event=>{
+ const choice=event.target.closest('[data-interest]')
+ if(choice){
+   const id=choice.closest('[data-rating]').dataset.rating
+   const expected_revision=interests[id]?.revision??0
+   const args={build_version_id:id,event_id:crypto.randomUUID(),expected_revision}
+   const removing=choice.dataset.interest===''
+   if(!removing)args.interest=Number(choice.dataset.interest)
+   interests[id]={revision:expected_revision+1,interest:args.interest??null}
+   queue.push({name:removing?'remove_interest':'set_interest',args})
+   refresh()
+   void sync()
+   return
+ }
  const button=event.target.closest('[data-half]')
  if(!button)return
  const id=button.closest('[data-rating]').dataset.rating
@@ -689,10 +713,12 @@ app.addEventListener('click',event=>{
  void sync()
 })
 async function discover(mode){
+ const model=local && mode==='descobrir' ? sessionStorage.getItem('feed.model')||'current' : 'current'
+
  app.innerHTML='<p class="loading">Consultando a biblioteca…</p>'
  const votes=Object.values(profile).filter(v=>v.half_stars)
  const objective=mode==='ranking'
- const options={seed:'1',limit:10,loved:mode==='amei',objective}
+ const options={seed:'1',limit:10,loved:mode==='amei',objective,model}
  const notes=mode==='notas'
  const lab=mode==='laboratorio'
  let results=[]
@@ -713,6 +739,17 @@ async function discover(mode){
  if(!location.hash.includes(mode))return
  app.innerHTML=`<a class="back" href="#/">← Campeões</a><h1>${({ranking:'Top 10 OFF-META',notas:'Minhas notas',amei:'Parecidas com as que amei',descobrir:'Me surpreenda',laboratorio:'Laboratório'})[mode]}</h1>${objective ? `<p>Comparamos itens centrais, mecânica e runa principal com a META do mesmo campeão na mesma rota. O pico pontua pela intensidade e pela diferença em relação à META. Amostras pequenas ou concentradas perdem pontos.</p><p class="stats-line">Diferença da META ${pct(weights.B)} · Raridade da build ${pct(weights.R,0)} · Rota incomum para o campeão ${pct(weights.L)} · Raridade geral do campeão ${pct(weights.C,0)} · Pico intenso e diferente da META ${pct(weights.P,0)} · Efetividade ${pct(weights.E,0)}</p>` : ""}<div id="results"></div><button id="more">Ver mais</button>`
  const list=document.querySelector('#results'),more=document.querySelector('#more')
+ if(local && mode==='descobrir'){
+   const selector=document.createElement('select')
+   selector.setAttribute('aria-label','Modelo de descoberta')
+   selector.add(new Option('Padrão','current'))
+   selector.add(new Option('Afinidade mecânica · experimental','mechanical'))
+   selector.add(new Option('Feed do Heitor · experimental','feed'))
+   selector.add(new Option('Feed sem popularidade da build · experimental','feedNoPick'))
+   selector.value=model
+   selector.onchange=()=>{sessionStorage.setItem('feed.model',selector.value);void route()}
+   list.before(selector)
+ }
  if(!results.length)list.textContent=options.loved?'Avalie uma build com 4 ou mais estrelas.':'Nenhuma nota ainda.'
  async function next(){
  more.disabled=true

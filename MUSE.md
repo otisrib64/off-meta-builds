@@ -3,7 +3,7 @@
 Use Node.js 22.22.3 ou superior e Python 3.
 
 ```sh
-git clone --branch feat/gabinete-da-meta https://github.com/otisrib64/off-meta-builds.git
+git clone --single-branch --branch feat/afinidade-heitor https://github.com/otisrib64/off-meta-builds.git
 cd off-meta-builds
 npm ci
 npm test
@@ -13,6 +13,10 @@ npm start
 O site abre em http://127.0.0.1:8170/. Para testar o site e o MCP em conjunto, rode `npm run demo` com o Google Chrome instalado.
 
 ## Conectar o Gabinete da Meta
+
+O ranking padrão usa **39,5% para diferença da META** e **14,5% para raridade da rota**. A proposta de **44,5% e 9,5%** aguarda o piloto. Os feeds experimentais já estão disponíveis e usam as notas de interesse para personalizar as sugestões. [Pesos completos e comparação](docs/ALGORITMO.md#pesos-ativos-e-proposta-para-o-piloto).
+
+Para explicar as recomendações ao Heitor, consulte o [guia do algoritmo](docs/ALGORITMO.md) e a [proposta de piloto](docs/PROPOSTA-PILOTO.md).
 
 Adicione a entrada de [muse.example.json](muse.example.json) ao bloco `mcp_servers` do Muse Code. Substitua `/CAMINHO/off-meta-builds/mcp.js` pelo caminho absoluto do checkout. Em uma nova sessão, abra `/mcp` e confirme que `gabinete-da-meta` está disponível. Site e MCP compartilham o SQLite quando executados com o mesmo usuário e `OFF_META_DIR`. O caminho padrão é `~/.off-meta/profile.sqlite`.
 

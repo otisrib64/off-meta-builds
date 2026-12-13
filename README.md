@@ -20,6 +20,12 @@ A Vercel serve index.html, os módulos ES e os JSON estáticos. Os votos nesse d
 
 ## Gabinete da Meta
 
+O ranking padrão usa **39,5% para diferença da META** e **14,5% para raridade da rota**. A proposta de **44,5% e 9,5%** aguarda o piloto. Os feeds experimentais já estão disponíveis e usam as notas de interesse para personalizar as sugestões. [Pesos completos e comparação](docs/ALGORITMO.md#pesos-ativos-e-proposta-para-o-piloto).
+
+A versão de trabalho para o Heitor está na branch `feat/afinidade-heitor`. O guia do Muse inclui o comando de clone dessa branch e as instruções para usar o perfil local.
+
+O [guia do algoritmo](docs/ALGORITMO.md) explica a pontuação, as notas, os modelos experimentais e a decisão atual. Os próximos testes estão na [proposta de piloto](docs/PROPOSTA-PILOTO.md).
+
 Para instalar a partir do GitHub e conectar o agente, siga o [guia do Muse](MUSE.md).
 
 Copie o bloco de [muse.example.json](muse.example.json) para a configuração do Muse Code, substituindo /CAMINHO pelo caminho absoluto do checkout pai. O comando direto é `node mcp.js`. A configuração segue o [transporte stdio do Muse Code](https://dev.meta.ai/docs/muse-code/extending). O cliente de teste usa o [SDK MCP](https://modelcontextprotocol.io/specification/2025-11-25/server/tools). O app Muse e o espaço original ficaram sem validação ao vivo.

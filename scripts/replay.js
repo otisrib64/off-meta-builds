@@ -17,7 +17,7 @@ const impressions = db
   .prepare("SELECT payload,created FROM impressions ORDER BY rowid")
   .all();
 const events = db
-  .prepare("SELECT snapshot,created FROM events ORDER BY rowid")
+  .prepare("SELECT snapshot,created FROM events WHERE build NOT LIKE 'interest:%' ORDER BY rowid")
   .all();
 const judged = [];
 for (const event of events) {

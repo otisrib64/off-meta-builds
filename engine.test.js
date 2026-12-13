@@ -182,3 +182,12 @@ test("premia apenas pico que combina intensidade e diferença da META", () => {
   assert.equal(signal({ intensity: 0.2, metaDifference: 1 }), 0.2);
   assert.equal(signal({ intensity: 0.95, metaDifference: 1 }), 0.95);
 });
+
+test("reproduz o exemplo B do guia e mantém lacunas neutras", async () => {
+  const { reference } = await import("./experiment.js");
+  assert.equal(reference({B:.85,R:.90,L:.80,P:.90,C:.60,E:.65}).toFixed(3),"83.825");
+  assert.equal(reference({}).toFixed(3),"50.000");
+  assert.equal(rarity({hits:1,total:1,coverage:true}),0);
+  assert.equal(rarity({hits:2,total:2,coverage:true}),0);
+  assert.equal(rarity({hits:0,total:100,coverage:false}),null);
+});
